@@ -78,7 +78,7 @@ This repository is also a Grok Build plugin: the manifest is in `.grok-plugin/pl
 **Network endpoints and credentials**
 
 - **Endpoint:** the plugin connects to one MCP server, `https://api.taxlocus.com/mcp` (Streamable HTTP). Sign-in opens a TaxLocus page in your browser.
-- **Credentials:** OAuth 2.1 with PKCE. You sign in by email link on first connect, and a free account is created if you don't have one. No API key or environment variable is needed.
+- **Credentials:** OAuth 2.1 with PKCE. You sign in by email link on first connect, and a free account is created if you don't have one. No API key or environment variable is needed. (The `taxlocus-api` skill shows code that reads `TAXLOCUS_API_KEY`, for REST integrations in your own project. The plugin itself never reads it.)
 - **What it runs locally:** nothing. The plugin has no hooks, scripts or binaries.
 - **What it sends:** the inputs of the tools you use, such as addresses, product categories and sales totals. Tools marked "No" under Read-Only below save data to your TaxLocus account. See the [Privacy Policy](https://taxlocus.com/privacy).
 
