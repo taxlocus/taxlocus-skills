@@ -1,0 +1,14 @@
+{
+  "name": "taxlocus",
+  "version": "1.0.0",
+  "description": "US sales-tax and payroll-tax answers with citations, via the hosted TaxLocus MCP server at api.taxlocus.com. Look up rates by address, product taxability, economic nexus, filing calendars and payroll reference rates. Sign in with a TaxLocus account on first connect.",
+  "author": {
+    "name": "TaxLocus",
+    "url": "https://taxlocus.com",
+    "email": "support@taxlocus.com"
+  },
+  "homepage": "https://taxlocus.com/mcp",
+  "repository": "https://github.com/Ringzero787/taxlocus-skills",
+  "license": "MIT",
+  "keywords": ["taxlocus", "taxlocus mcp", "taxlocus sales tax"]
+}

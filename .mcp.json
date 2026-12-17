@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "taxlocus": {
+      "type": "http",
+      "url": "https://api.taxlocus.com/mcp"
+    }
+  }
+}

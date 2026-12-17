@@ -70,6 +70,18 @@ codex plugin marketplace add Ringzero787/taxlocus-skills
 ```
 
 then install **TaxLocus** from the Plugins Directory.
+
+### Grok Build
+
+This repository is also a Grok Build plugin: the manifest is in `.grok-plugin/plugin.json`, the MCP server in `.mcp.json`, and the skills in `skills/`.
+
+**Network endpoints and credentials**
+
+- **Endpoint:** the plugin connects to one MCP server, `https://api.taxlocus.com/mcp` (Streamable HTTP). Sign-in opens a TaxLocus page in your browser.
+- **Credentials:** OAuth 2.1 with PKCE. You sign in by email link on first connect, and a free account is created if you don't have one. No API key or environment variable is needed.
+- **What it runs locally:** nothing. The plugin has no hooks, scripts or binaries.
+- **What it sends:** the inputs of the tools you use, such as addresses, product categories and sales totals. Tools marked "No" under Read-Only below save data to your TaxLocus account. See the [Privacy Policy](https://taxlocus.com/privacy).
+
 ---
 
 ## Available MCP Tools (16)
