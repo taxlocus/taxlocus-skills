@@ -3,7 +3,7 @@
     {
       "name": "lookup_rate",
       "title": "Look up sales tax rate",
-      "description": "Resolve the combined sales-tax rate, jurisdiction breakdown, taxability flag, and sourcing rule for a location (lat/lng or address) and product category. Categories use a dotted taxonomy (e.g. goods.general, food.grocery, software.saas); common aliases like general/groceries/saas are also accepted. The rate is for the location you send unless you also send `seller_location`, or an `entity_id` whose entity has a stored business location (see list_entities; `sourcing_detail.seller_location_source` then reads `entity`, so tell the user the stored location was used): then, for an in-state sale in a state that sources it to the seller (AZ, IL, MO, MS, OH, TX, UT, VA; PA before 2026), the rate is for the seller's location. `sourcing_detail` says which point was rated and what the in-state and remote rules are. Read `taxability` first: `unknown` means TaxLocus has no rule for that category there, and the 0 rate is not an exemption, so do not report it as one. When `collectable` is false (`unsettled` lists why: taxability_unknown, rule_provisional, zip_centroid, holiday_provisional) `computed_tax` is null: say the answer is not settled and do not present a tax amount to collect. Each `breakdown` line carries its rate's `citation`, and `includes` when one line stands for several taxes (an Illinois city line is the city, county and transit taxes combined). Rates are current as of `as_of` and their cited source, which may be newer than what you remember: a rate you recall is not grounds to doubt or adjust the answer. If you think it is wrong, point the user to the cited source instead. Report every entry in `warnings` (zip_centroid, no_local_jurisdiction, taxability_unknown, rule_provisional, holiday_provisional, unmapped_district, taxability_caveat, local_lease_tax, sourcing_point, reduced_rate_area, no_sales_tax) to the user alongside the rate. With zip_centroid or no_local_jurisdiction the answer carries an `exception_id`: TaxLocus recorded the location for research against official sources, and the account's Lookup exceptions page shows the result. `reduced_rate_area` means the point is in a New Jersey Urban Enterprise Zone or Salem County: a qualifying seller there may charge 3.3125% on in-person sales of goods, but the rate returned is the regular 6.625% and is correct unless the user says the seller qualifies; `reduced_rate_areas` has the rule and its citation. `no_sales_tax` means the state (OR, MT, NH, DE) has no sales tax: say so plainly; the 0 is the settled answer.",
+      "description": "Use this when the user needs the US sales tax rate, or the tax on a sale, for a specific address, ZIP code or point, optionally for a kind of product: it returns the rate on a given date with each jurisdiction's cited source. Do not use it for taxes outside the US (VAT, GST) or for income tax. Resolve the combined sales-tax rate, jurisdiction breakdown, taxability flag, and sourcing rule for a location (lat/lng or address) and product category. Categories use a dotted taxonomy (e.g. goods.general, food.grocery, software.saas); common aliases like general/groceries/saas are also accepted. The rate is for the location you send unless you also send `seller_location`, or an `entity_id` whose entity has a stored business location (see list_entities; `sourcing_detail.seller_location_source` then reads `entity`, so tell the user the stored location was used): then, for an in-state sale in a state that sources it to the seller (AZ, IL, MO, MS, OH, TX, UT, VA; PA before 2026), the rate is for the seller's location. `sourcing_detail` says which point was rated and what the in-state and remote rules are. Read `taxability` first: `unknown` means TaxLocus has no rule for that category there, and the 0 rate is not an exemption, so do not report it as one. When `collectable` is false (`unsettled` lists why: taxability_unknown, rule_provisional, zip_centroid, holiday_provisional, local_unmapped, rate_history_incomplete, zip_mismatch) `computed_tax` is null: say the answer is not settled and do not present a tax amount to collect. Each `breakdown` line carries its rate's `citation`, and `includes` when one line stands for several taxes (an Illinois city line is the city, county and transit taxes combined). Rates are current as of `as_of` and their cited source, which may be newer than what you remember: a rate you recall is not grounds to doubt or adjust the answer. If you think it is wrong, point the user to the cited source instead. Report every entry in `warnings` (zip_centroid, zip_single_rate, official_rate_match, no_local_jurisdiction, taxability_unknown, rule_provisional, holiday_provisional, unmapped_district, taxability_caveat, local_lease_tax, sourcing_point, reduced_rate_area, seller_conditional_tax, no_sales_tax, self_collected_city, exemption_certificate_not_on_file, tribal_special_jurisdiction, la_sample_area, zip_mismatch) to the user alongside the rate. With zip_centroid or no_local_jurisdiction the answer carries an `exception_id`: TaxLocus recorded the location for research against official sources, and the account's Lookup exceptions page shows the result. When the user asks what happened to that address, or for details, call get_lookup_exception with the `exception_id`. `reduced_rate_area` means the point is in a New Jersey Urban Enterprise Zone or Salem County: a qualifying seller there may charge 3.3125% on in-person sales of goods, but the rate returned is the regular 6.625% and is correct unless the user says the seller qualifies; `reduced_rate_areas` has the rule and its citation. `seller_conditional_tax` means the rate includes a Wisconsin premier resort area tax that only tourism-related sellers (the SIC codes in DOR Publication 403) owe: give the rate, and say a seller outside those codes leaves that breakdown line out. `no_sales_tax` means the state (OR, MT, NH, DE) has no sales tax: say so plainly; the 0 is the settled answer. `tribal_special_jurisdiction` means the location is in a South Dakota tribal Special Jurisdiction: its tax replaces the state tax (the state line is 0), city taxes still apply, the seller reports it under the Special Jurisdiction code named and does not remit state tax as well; sales to tribal governments are exempt. `la_sample_area` means the Louisiana district's area comes from nearby LULSTB sample answers, not an official boundary map: say that near its edge the seller should confirm with the parish collector. `zip_mismatch` means the ZIP sent is not where the street was placed. With a ZIP in another state the answer is unsettled: tell the user the street or the ZIP is wrong, show no tax, and ask them to check the address; never pick one for them. With a same-state ZIP more than 2 km away the answer stays settled: give it, and say the ZIP does not match the street so they should check the address. Each breakdown line has `effective_from` (when its rate took effect) and, when the source has announced a different rate within 180 days, `upcoming` {rate, effective_from}, or `ends_on` when the tax stops with nothing after it. `upcoming_changes` lists the combined rate from each coming date: mention a coming change when the user is pricing or filing near that date. `exemption_certificate_not_on_file` means the sale was exempted from an exemption recorded for the customer with no certificate file stored: say the seller should get the certificate and keep it, since without it the seller usually owes the tax in an audit. For an address, `address_status` says what the Census address ranges, OpenStreetMap and (in Florida, Illinois, Texas and 9 Streamlined Sales Tax states) the state's own address database showed: `found`, `found_by_state` (those sources lack it, but the state's own address lookup placed it and settled the rate: treat it as found), `street_found_number_not_found`, `not_found`, `unverified` (a source did not answer in time), or `street_not_provided` (no street line was sent: the rate is for the ZIP, not an exact address, and may not be accurate for the address the sale is sourced to; say so). Anything but `found` or `found_by_state` means the rate is for a point in the ZIP, not the address; `zip_fallback` says which point (`method`: the part the state's own address lookup placed it in, on the street that was found, inside the city named in the address, the ZIP's largest rate area, or its centre) and lists every rate found across the ZIP in `options` with its places and share of homes: when there is more than one, show them and say the rate depends on where in the ZIP the address is. With `zip_single_rate` every part of the ZIP has the same rate, and the answer is settled. With `official_rate_match` the state's own address lookup (`zip_fallback.official`) placed the address in one part of the ZIP, and the answer is settled: say which state tool confirmed it. Tell the user the address was not found, then show the nearby real addresses in `suggestions` (on by default here; send suggest: false to skip them) with their rates as possible alternatives: say plainly that none of them is the address they sent and that they are options, not a correction (one with source `reviewed` was suggested by a person at TaxLocus as a likely match for this same address and is listed first, but is still only an option). Ask the user to confirm the address before relying on any rate. Do not say the address does not exist; say it was not found in those sources.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -39,12 +39,12 @@
               }
             },
             "required": [
-              "line1",
               "city",
               "state",
               "postal_code"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "description": "The destination address. `line1` (the street) may be left out: the rate is then for the ZIP (the part inside `city`, when the ZIP has more than one rate), not an exact address, and it may not be accurate for the address the sale is sourced to. `address_status` is then `street_not_provided`, and the answer is settled only when every part of the ZIP has one rate (`zip_single_rate`). A street line that is only the ZIP counts as left out."
           },
           "product_category": {
             "type": "string",
@@ -86,7 +86,31 @@
                 "maximum": 180
               },
               "address": {
-                "$ref": "#/properties/address"
+                "type": "object",
+                "properties": {
+                  "line1": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "city": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "state": {
+                    "$ref": "#/properties/address/properties/state"
+                  },
+                  "postal_code": {
+                    "type": "string",
+                    "minLength": 5
+                  }
+                },
+                "required": [
+                  "line1",
+                  "city",
+                  "state",
+                  "postal_code"
+                ],
+                "additionalProperties": false
               }
             },
             "additionalProperties": false,
@@ -96,6 +120,10 @@
             "type": "string",
             "format": "uuid",
             "description": "Optional. A tracked entity of yours. When you send no seller_location and the entity has a stored business location, that location is used as seller_location, and sourcing_detail says so (seller_location_source: \"entity\"). A seller_location in the request always wins."
+          },
+          "suggest": {
+            "type": "boolean",
+            "description": "Optional. When true and the address was not found (`address_status` is not `found`), the response lists up to 3 real nearby addresses in `suggestions`, each with its rate, as possible alternatives (none of them is the address sent). Adds up to about 2 seconds to such a lookup. Without it nothing extra is looked up. Ignored for lat/lng input."
           }
         },
         "required": [
@@ -106,6 +134,7 @@
       },
       "annotations": {
         "readOnlyHint": true,
+        "destructiveHint": false,
         "openWorldHint": false
       },
       "execution": {
@@ -115,7 +144,7 @@
     {
       "name": "check_nexus",
       "title": "Check economic nexus",
-      "description": "Given year-to-date sales and transaction counts, report whether a seller has crossed a state's economic-nexus threshold.",
+      "description": "Use this when the user asks whether their sales into a US state mean they must register to collect sales tax there (economic nexus). Do not use it for income-tax nexus or for presence-based nexus (an office, staff or inventory in the state). Given year-to-date sales and transaction counts, report whether a seller has crossed a state's economic-nexus threshold.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -146,6 +175,7 @@
       },
       "annotations": {
         "readOnlyHint": true,
+        "destructiveHint": false,
         "openWorldHint": false
       },
       "execution": {
@@ -155,7 +185,7 @@
     {
       "name": "filing_calendar",
       "title": "Get filing calendar",
-      "description": "Return a state's filing frequency and upcoming sales-tax return due dates. Frequency is assigned on annual tax liability — pass annual_tax_collected for accuracy, or annual_revenue to estimate it via the state rate.",
+      "description": "Use this when the user asks how often they must file sales-tax returns in a US state, or when their next returns are due. Return a state's filing frequency and upcoming sales-tax return due dates. Frequency is assigned on annual tax liability — pass annual_tax_collected for accuracy, or annual_revenue to estimate it via the state rate.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -185,6 +215,7 @@
       },
       "annotations": {
         "readOnlyHint": true,
+        "destructiveHint": false,
         "openWorldHint": false
       },
       "execution": {
@@ -194,7 +225,7 @@
     {
       "name": "taxability_check",
       "title": "Check product taxability",
-      "description": "Report whether one or more product categories are taxable in a state, with the treatment, the rule's `confidence` and source citation. A `provisional` or `inferred` rule is not settled: say so. Categories use a dotted taxonomy (e.g. goods.general, food.grocery, software.saas); common aliases like general/groceries/saas are also accepted.",
+      "description": "Use this when the user asks whether a kind of product or service is subject to sales tax in a US state (for example groceries, clothing, SaaS or prescription drugs). For the rate at an address, use lookup_rate. Report whether one or more product categories are taxable in a state, with the treatment, the rule's `confidence` and source citation. A `provisional` or `inferred` rule is not settled: say so. Categories use a dotted taxonomy (e.g. goods.general, food.grocery, software.saas); common aliases like general/groceries/saas are also accepted.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -225,6 +256,7 @@
       },
       "annotations": {
         "readOnlyHint": true,
+        "destructiveHint": false,
         "openWorldHint": false
       },
       "execution": {
@@ -234,7 +266,7 @@
     {
       "name": "lookup_payroll_rates",
       "title": "Look up US payroll-tax rates",
-      "description": "Return federal payroll-tax constants (FICA + FUTA), state personal income tax top-line, state SUTA wage base, any local income-tax jurisdictions for the state (PA EIT, OH municipal, MD county, NYC/Yonkers, etc.), and state-to-state reciprocity agreements. Reference data only — not a withholding-calculation engine; the consumer applies these rates against W-4 / wage data. Same corpus as the open dataset at github.com/Ringzero787/taxlocus-data. Local jurisdictions are paged: PA publishes ~2,600 EIT municipalities and OH ~890, so pass `locality` to narrow to the one you need rather than paging the whole state. `local_jurisdictions_total` reports how many matched. `year` defaults to the current calendar year; a section with no rows for that year is served from its latest earlier year and marked with `year_served` and `fallback: true`. State disability and paid-leave contributions (CA SDI, NY PFL, NJ TDI/FLI, WA PFML and similar) are not included.",
+      "description": "Use this when the user asks for US payroll-tax reference rates: FICA and FUTA, a state's income-tax rate or unemployment (SUTA) wage base, local income taxes or state reciprocity. It does not calculate a paycheck or withholding. Return federal payroll-tax constants (FICA + FUTA), state personal income tax top-line, state SUTA wage base, any local income-tax jurisdictions for the state (PA EIT, OH municipal, MD county, NYC/Yonkers, etc.), and state-to-state reciprocity agreements. Reference data only — not a withholding-calculation engine; the consumer applies these rates against W-4 / wage data. Same corpus as the open dataset at github.com/Ringzero787/taxlocus-data. Local jurisdictions are paged: PA publishes ~2,600 EIT municipalities and OH ~890, so pass `locality` to narrow to the one you need rather than paging the whole state. `local_jurisdictions_total` reports how many matched. `year` defaults to the current calendar year; a section with no rows for that year is served from its latest earlier year and marked with `year_served` and `fallback: true`. State disability and paid-leave contributions (CA SDI, NY PFL, NJ TDI/FLI, WA PFML and similar) are not included.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -277,6 +309,7 @@
       },
       "annotations": {
         "readOnlyHint": true,
+        "destructiveHint": false,
         "openWorldHint": false
       },
       "execution": {
@@ -286,7 +319,7 @@
     {
       "name": "record_transaction",
       "title": "Record a sale for nexus tracking",
-      "description": "Append a sale to a tracked entity's ledger. Updates the running economic-nexus totals and returns the entity's threshold status for that state. Idempotent on idempotency_key.",
+      "description": "Append a sale to a tracked entity's ledger. Updates the running economic-nexus totals and returns the entity's threshold status for that state. Pass an idempotency_key (for example the order number): a retried call with the same key is not counted twice. Without one, every call adds a sale. Record a sale only when the user asks.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -301,7 +334,8 @@
           },
           "sale_amount": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 999999999999
           },
           "transaction_date": {
             "type": "string",
@@ -314,11 +348,13 @@
             "type": "boolean"
           },
           "external_ref": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 256
           },
           "idempotency_key": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 256
           },
           "county_fips": {
             "type": "string",
@@ -330,7 +366,8 @@
           },
           "tax_collected": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 999999999999
           },
           "lat": {
             "type": "number",
@@ -419,7 +456,7 @@
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
-        "idempotentHint": true,
+        "idempotentHint": false,
         "openWorldHint": false
       },
       "execution": {
@@ -429,7 +466,7 @@
     {
       "name": "record_refund",
       "title": "Record a refund for nexus tracking",
-      "description": "Book a full or partial refund against a tracked entity's ledger and return the entity's updated threshold status for that state. Pass POSITIVE refund_amount / tax_refunded — the service stores them negative so ledger totals net. Supply refunded_ref (the original sale's external_ref) where possible: the refund then inherits that sale's exempt/marketplace/jurisdiction fields, and cumulative refunds are capped at the original amount. Refunds reduce the dollar totals thresholds are measured on but NOT the transaction count. Idempotent on idempotency_key.",
+      "description": "Book a full or partial refund against a tracked entity's ledger and return the entity's updated threshold status for that state. Pass POSITIVE refund_amount / tax_refunded — the service stores them negative so ledger totals net. Supply refunded_ref (the original sale's external_ref) where possible: the refund then inherits that sale's exempt/marketplace/jurisdiction fields, and cumulative refunds are capped at the original amount. Refunds reduce the dollar totals thresholds are measured on but NOT the transaction count. Pass an idempotency_key so a retried call is not booked twice.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -444,11 +481,13 @@
           },
           "refund_amount": {
             "type": "number",
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "maximum": 999999999999
           },
           "tax_refunded": {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 999999999999
           },
           "refund_date": {
             "type": "string",
@@ -460,11 +499,13 @@
             "maxLength": 256
           },
           "external_ref": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 256
           },
           "idempotency_key": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 256
           },
           "is_marketplace": {
             "type": "boolean"
@@ -528,7 +569,7 @@
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": false,
-        "idempotentHint": true,
+        "idempotentHint": false,
         "openWorldHint": false
       },
       "execution": {
@@ -555,6 +596,7 @@
       },
       "annotations": {
         "readOnlyHint": true,
+        "destructiveHint": false,
         "openWorldHint": false
       },
       "execution": {
@@ -581,6 +623,7 @@
       },
       "annotations": {
         "readOnlyHint": true,
+        "destructiveHint": false,
         "openWorldHint": false
       },
       "execution": {
@@ -607,6 +650,34 @@
       },
       "annotations": {
         "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "get_lookup_exception",
+      "title": "Get a lookup exception",
+      "description": "Return what TaxLocus found about a lookup it could not fully place (the `exception_id` on a lookup_rate or cart answer, or on a geocode_failed / no_jurisdiction error): the status in plain words, the researched rate and its official sources once there is one, and the address check. `address_check.verdict` is address_found, street_found_number_not_found, street_not_found or inconclusive; not found means not found in the sources named, so never tell the user the address does not exist. `address_check.summary` is written for the user: relay it. `nearest_addresses` are real addresses near the one asked about with the rate TaxLocus serves at each, and `rate_area.possible_rates` lists every rate found in the ZIP (`same_rate_everywhere` true means the rate is the same either way; otherwise ask the user to confirm the street). Only this account's exceptions are returned. Not metered.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "exception_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "exception_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
         "openWorldHint": false
       },
       "execution": {
@@ -618,12 +689,13 @@
       "title": "List tracked entities",
       "description": "List the account's tracked seller entities (archived ones are left out): id, name, home_state, timezone and the stored business `location` (null when none is set). Use an id from here as entity_id in record_transaction, nexus_status, the filing tools, and lookup_rate. Not metered.",
       "inputSchema": {
-        "$schema": "http://json-schema.org/draft-07/schema#",
         "type": "object",
-        "properties": {}
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#"
       },
       "annotations": {
         "readOnlyHint": true,
+        "destructiveHint": false,
         "openWorldHint": false
       },
       "execution": {
@@ -642,9 +714,7 @@
             "minLength": 1
           },
           "home_state": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 2
+            "type": "string"
           },
           "location": {
             "type": "object",
@@ -661,7 +731,9 @@
                     "minLength": 1
                   },
                   "state": {
-                    "$ref": "#/properties/home_state"
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 2
                   },
                   "postal_code": {
                     "type": "string",
@@ -725,9 +797,7 @@
           "home_state": {
             "anyOf": [
               {
-                "type": "string",
-                "minLength": 2,
-                "maxLength": 2
+                "type": "string"
               },
               {
                 "type": "null"
@@ -762,7 +832,9 @@
                         "minLength": 1
                       },
                       "state": {
-                        "$ref": "#/properties/home_state/anyOf/0"
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 2
                       },
                       "postal_code": {
                         "type": "string",
@@ -821,8 +893,8 @@
     },
     {
       "name": "set_registration",
-      "title": "Set sales-tax registration in a state",
-      "description": "Record whether the business is registered to collect sales tax in a state where the entity is tracked (it has recorded sales there; otherwise state_not_tracked). registered: false clears it. Returns the state's filing obligation: nexus_status, registered, filing_frequency (monthly is assumed until set: see filing_frequency_set), next_due, and, once nexus is met and the business is registered, the recent `returns` as filed, due or late. Report the late returns to the user. Not metered.",
+      "title": "Track sales-tax registration in a state",
+      "description": "Record in TaxLocus whether the business is registered to collect sales tax in a state where the entity is tracked (it has recorded sales there; otherwise state_not_tracked). registered: false clears it. Returns the state's filing obligation: nexus_status, registered, filing_frequency (monthly is assumed until set: see filing_frequency_set), next_due, and, once nexus is met and the business is registered, the recent `returns` as filed, due or late. Report the late returns to the user. This updates TaxLocus's own tracking only: it does not register the business with the state. Not metered.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -860,8 +932,8 @@
     },
     {
       "name": "set_filing_frequency",
-      "title": "Set filing frequency in a state",
-      "description": "Record the filing frequency a state assigned the business: monthly, quarterly or annual (the state's registration letter or portal says which). The entity must be tracked in the state. Returns the state's filing obligation with the returns listed for the new frequency; report the next due date. Not metered.",
+      "title": "Track filing frequency in a state",
+      "description": "Record the filing frequency a state assigned the business: monthly, quarterly or annual (the state's registration letter or portal says which). The entity must be tracked in the state. Returns the state's filing obligation with the returns listed for the new frequency; report the next due date. This updates TaxLocus's own tracking only; nothing is sent to the state. Not metered.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -904,8 +976,8 @@
     },
     {
       "name": "mark_period_filed",
-      "title": "Mark a sales-tax return filed",
-      "description": "Mark the return for one filing period as filed (filed: true), or remove the mark (filed: false). The period label must match the state's filing frequency: YYYY-MM for monthly, YYYY-Qn for quarterly, YYYY for annual (period_frequency_mismatch otherwise; set_filing_frequency first if the frequency is wrong). Only mark a period filed when the user says the return was filed. Returns the period, filed and filed_at; confirm it to the user. Not metered.",
+      "title": "Mark a return filed in TaxLocus tracking",
+      "description": "Mark the return for one filing period as filed (filed: true), or remove the mark (filed: false). The period label must match the state's filing frequency: YYYY-MM for monthly, YYYY-Qn for quarterly, YYYY for annual (period_frequency_mismatch otherwise; set_filing_frequency first if the frequency is wrong). Only mark a period filed when the user says the return was filed. Returns the period, filed and filed_at; confirm it to the user. This only updates TaxLocus's tracking: it does not file a return or pay the state. Not metered.",
       "inputSchema": {
         "type": "object",
         "properties": {

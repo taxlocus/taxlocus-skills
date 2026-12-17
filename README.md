@@ -84,7 +84,7 @@ This repository is also a Grok Build plugin: the manifest is in `.grok-plugin/pl
 
 ---
 
-## Available MCP Tools (16)
+## Available MCP Tools (17)
 
 | Tool | Read-Only | Metered | Description |
 |---|---|---|---|
@@ -95,6 +95,7 @@ This repository is also a Grok Build plugin: the manifest is in `.grok-plugin/pl
 | `lookup_payroll_rates` | Yes | Yes | Return federal payroll-tax constants (FICA + FUTA), state PIT top-line, state SUTA wage base, local income-tax jurisdictions, and state reciprocity agreements. |
 | `get_workpaper` | Yes | No | Fetch the stored request, response, and SHA-256 verification hashes for an earlier `lookup_rate` or cart call (`call_id`). |
 | `replay_workpaper` | Yes | No | Re-run a stored `lookup_rate` or cart call against today's corpus and return any differences and dated citations since the original `corpus_version`. |
+| `get_lookup_exception` | Yes | No | Return what TaxLocus found about a lookup it could not fully place (the `exception_id` on a rate answer or error): status, the researched rate and its sources once there is one, and the address check. Only the account's own exceptions. |
 | `list_entities` | Yes | No | List the account's tracked seller entities (`id`, `name`, `home_state`, `timezone`, and stored business `location`). |
 | `create_entity` | No | No | Create a tracked seller entity with optional `home_state`, IANA `timezone`, and business `location`. |
 | `update_entity` | No | No | Update a tracked entity's `name`, `home_state`, `timezone`, or business `location`. |
