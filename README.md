@@ -66,13 +66,25 @@ then `codex mcp login taxlocus`.
 This repository is an [Agent Plugins](https://agent-plugins.org) package: `plugin.json` at the root, the skills in `skills/`, and the MCP server in `mcp.json`. To add it to Codex or the ChatGPT desktop app as a marketplace:
 
 ```bash
-codex plugin marketplace add Ringzero787/taxlocus-skills
+codex plugin marketplace add taxlocus/taxlocus-skills
 ```
 
 then install **TaxLocus** from the Plugins Directory.
+
+### Grok Build
+
+This repository is also a Grok Build plugin: the manifest is in `.grok-plugin/plugin.json`, the MCP server in `.mcp.json`, and the skills in `skills/`.
+
+**Network endpoints and credentials**
+
+- **Endpoint:** the plugin connects to one MCP server, `https://api.taxlocus.com/mcp` (Streamable HTTP). Sign-in opens a TaxLocus page in your browser.
+- **Credentials:** OAuth 2.1 with PKCE. You sign in by email link on first connect, and a free account is created if you don't have one. No API key or environment variable is needed. (The `taxlocus-api` skill shows code that reads `TAXLOCUS_API_KEY`, for REST integrations in your own project. The plugin itself never reads it.)
+- **What it runs locally:** nothing. The plugin has no hooks, scripts or binaries.
+- **What it sends:** the inputs of the tools you use, such as addresses, product categories and sales totals. Tools marked "No" under Read-Only below save data to your TaxLocus account. See the [Privacy Policy](https://taxlocus.com/privacy).
+
 ---
 
-## Available MCP Tools (16)
+## Available MCP Tools (17)
 
 | Tool | Read-Only | Metered | Description |
 |---|---|---|---|
@@ -83,6 +95,7 @@ then install **TaxLocus** from the Plugins Directory.
 | `lookup_payroll_rates` | Yes | Yes | Return federal payroll-tax constants (FICA + FUTA), state PIT top-line, state SUTA wage base, local income-tax jurisdictions, and state reciprocity agreements. |
 | `get_workpaper` | Yes | No | Fetch the stored request, response, and SHA-256 verification hashes for an earlier `lookup_rate` or cart call (`call_id`). |
 | `replay_workpaper` | Yes | No | Re-run a stored `lookup_rate` or cart call against today's corpus and return any differences and dated citations since the original `corpus_version`. |
+| `get_lookup_exception` | Yes | No | Return what TaxLocus found about a lookup it could not fully place (the `exception_id` on a rate answer or error): status, the researched rate and its sources once there is one, and the address check. Only the account's own exceptions. |
 | `list_entities` | Yes | No | List the account's tracked seller entities (`id`, `name`, `home_state`, `timezone`, and stored business `location`). |
 | `create_entity` | No | No | Create a tracked seller entity with optional `home_state`, IANA `timezone`, and business `location`. |
 | `update_entity` | No | No | Update a tracked entity's `name`, `home_state`, `timezone`, or business `location`. |
@@ -110,7 +123,7 @@ Each skill lives in its own folder under `skills/` with a `SKILL.md` ([Agent Ski
 - Website: https://taxlocus.com
 - MCP server: `https://api.taxlocus.com/mcp` ([docs](https://taxlocus.com/mcp))
 - REST API docs: https://api.taxlocus.com/docs
-- Open dataset (CC-BY-4.0): https://github.com/Ringzero787/taxlocus-data
+- Open dataset (CC-BY-4.0): https://github.com/taxlocus/taxlocus-data
 
 TaxLocus output is informational only, not tax or legal advice; verify against
 the cited source before relying on a value for compliance.
@@ -119,4 +132,4 @@ the cited source before relying on a value for compliance.
 
 ## License
 
-The skills and reference files in this repository are released under the [MIT License](./LICENSE). The TaxLocus API, MCP server and rate data are a separate hosted service with their own [Terms of Service](https://taxlocus.com/terms); the open rate tables are published under CC-BY-4.0 at [taxlocus-data](https://github.com/Ringzero787/taxlocus-data). "TaxLocus" and its logo are not licensed under MIT.
+The skills and reference files in this repository are released under the [MIT License](./LICENSE). The TaxLocus API, MCP server and rate data are a separate hosted service with their own [Terms of Service](https://taxlocus.com/terms); the open rate tables are published under CC-BY-4.0 at [taxlocus-data](https://github.com/taxlocus/taxlocus-data). "TaxLocus" and its logo are not licensed under MIT.

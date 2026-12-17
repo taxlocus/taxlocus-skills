@@ -45,7 +45,7 @@ exists, what TaxLocus doesn't cover, and link to the documentation.
 | DE (Wilmington) | NJ Newark payroll tax (employer-side) | |
 
 Full coverage doc:
-`https://github.com/Ringzero787/taxlocus-data/blob/main/PAYROLL-COVERAGE.md`
+`https://github.com/taxlocus/taxlocus-data/blob/main/PAYROLL-COVERAGE.md`
 
 **For state PIT and state SUTA wage base, all 50 states + DC are covered**
 (top-line rate or no-tax flag for PIT; the wage base for SUTA).

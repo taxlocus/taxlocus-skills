@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "websiteUrl": "https://taxlocus.com",
   "repository": {
-    "url": "https://github.com/Ringzero787/taxlocus-skills",
+    "url": "https://github.com/taxlocus/taxlocus-skills",
     "source": "github"
   },
   "remotes": [
