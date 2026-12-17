@@ -66,7 +66,7 @@ then `codex mcp login taxlocus`.
 This repository is an [Agent Plugins](https://agent-plugins.org) package: `plugin.json` at the root, the skills in `skills/`, and the MCP server in `mcp.json`. To add it to Codex or the ChatGPT desktop app as a marketplace:
 
 ```bash
-codex plugin marketplace add Ringzero787/taxlocus-skills
+codex plugin marketplace add taxlocus/taxlocus-skills
 ```
 
 then install **TaxLocus** from the Plugins Directory.
@@ -123,7 +123,7 @@ Each skill lives in its own folder under `skills/` with a `SKILL.md` ([Agent Ski
 - Website: https://taxlocus.com
 - MCP server: `https://api.taxlocus.com/mcp` ([docs](https://taxlocus.com/mcp))
 - REST API docs: https://api.taxlocus.com/docs
-- Open dataset (CC-BY-4.0): https://github.com/Ringzero787/taxlocus-data
+- Open dataset (CC-BY-4.0): https://github.com/taxlocus/taxlocus-data
 
 TaxLocus output is informational only, not tax or legal advice; verify against
 the cited source before relying on a value for compliance.
@@ -132,4 +132,4 @@ the cited source before relying on a value for compliance.
 
 ## License
 
-The skills and reference files in this repository are released under the [MIT License](./LICENSE). The TaxLocus API, MCP server and rate data are a separate hosted service with their own [Terms of Service](https://taxlocus.com/terms); the open rate tables are published under CC-BY-4.0 at [taxlocus-data](https://github.com/Ringzero787/taxlocus-data). "TaxLocus" and its logo are not licensed under MIT.
+The skills and reference files in this repository are released under the [MIT License](./LICENSE). The TaxLocus API, MCP server and rate data are a separate hosted service with their own [Terms of Service](https://taxlocus.com/terms); the open rate tables are published under CC-BY-4.0 at [taxlocus-data](https://github.com/taxlocus/taxlocus-data). "TaxLocus" and its logo are not licensed under MIT.
