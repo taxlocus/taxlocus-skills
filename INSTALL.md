@@ -11,7 +11,7 @@ TaxLocus is a remote MCP server. There is nothing to download, build or run.
 
 The first time your client connects, a browser window opens. Enter your email, click the sign-in link
 we send you, and approve access. Open the link in the same browser you started in. If you don't have a
-TaxLocus account yet, a free one is created for you (1,000 lookups a month, no card).
+TaxLocus account yet, a free one is created for you (1,000 lookups and 50 orders a month, no card).
 
 ## Claude Code
 
